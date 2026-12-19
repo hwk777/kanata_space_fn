@@ -4,10 +4,13 @@
 ;; =====================================================================
 ;;
 ;;  [Shift]
-;;    LShift 単体タップ -> IME OFF (VK_IME_OFF = 0x1A)
-;;    RShift 単体タップ -> IME ON  (VK_IME_ON  = 0x16)
-;;    ※ US 配列でも MS-IME (Windows 10 1903 以降) が直接解釈する専用キーコードを送るため、
-;;       無変換/変換キーや IME 側のキー設定は不要。
+;;    LShift 単体タップ -> 無変換 (IME OFF)
+;;    RShift 単体タップ -> 変換   (IME ON)
+;;    ※ MS-IME の設定で「無変換 = IME-オフ」「変換 = IME-オン」を割り当てておくこと
+;;       (設定 > 時刻と言語 > 言語と地域 > 日本語 > Microsoft IME > キーとタッチのカスタマイズ
+;;        > 「キーの割り当て」をオン > 無変換キー: IME-オフ / 変換キー: IME-オン)
+;;       US 配列の物理キーボードでも、kanata が送る無変換/変換を IME は受け取れる。
+;;    ※ VK_IME_ON/OFF (0x16/0x1A) は kanata が出力キーとして扱えないため使っていない。
 ;;
 ;;  [Space Fn]  (Space 押下中)
 ;;    i j k l   -> ↑ ← ↓ →          (mark set 中は Shift+矢印 = 選択移動)
@@ -34,12 +37,6 @@
   process-unmapped-keys yes
 )
 
-;; IME 専用の仮想キーコード (Windows VK コード) に名前を付ける
-(deflocalkeys-win
-  imeon  22   ;; VK_IME_ON  (0x16)
-  imeoff 26   ;; VK_IME_OFF (0x1A)
-)
-
 (defvar
   ;; tap 後すぐの再押下を「tap のリピート」とみなす猶予。0 = 使わない(毎回 tap/hold 判定)
   repress-timeout 0
@@ -60,8 +57,8 @@
 
 (defalias
   ;; ---- Shift: tap で IME、他キーと同時なら Shift ----
-  lsf (tap-hold-press $repress-timeout $hold-timeout imeoff lsft)
-  rsf (tap-hold-press $repress-timeout $hold-timeout imeon  rsft)
+  lsf (tap-hold-press $repress-timeout $hold-timeout mhnk lsft)
+  rsf (tap-hold-press $repress-timeout $hold-timeout henk rsft)
 
   ;; ---- Space: tap で Space、他キーと同時なら fn レイヤー ----
   spfn (tap-hold-press $repress-timeout $hold-timeout spc (layer-while-held fn))
