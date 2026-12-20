@@ -29,6 +29,13 @@
 ;;      - 押下中に他のキーが押された瞬間 -> 即 hold 確定
 ;;      - 他のキーが押されずに離された   -> 離した瞬間に tap を出力
 ;;    hold-timeout は実質無効になるよう大きな値にしている。
+;;
+;;  [マウス]
+;;    mlft mrgt mmid を defsrc に入れて kanata にマウスボタンも処理させている。
+;;    これによりクリックも「他のキーの押下」として hold 判定に使われ、
+;;    Shift+クリック (範囲選択など) が効く。
+;;    ※ Windows では defsrc にマウスを追加/削除したら kanata の再起動が必要
+;;       (ライブリロードでは反映されない)。
 ;; =====================================================================
 
 (defcfg
@@ -46,6 +53,7 @@
 
 (defsrc
   lsft rsft spc
+  mlft mrgt mmid
   a x c v z d h f g b
   i j k l u o , .
 )
@@ -92,11 +100,13 @@
 
 (deflayer base
   @lsf @rsf @spfn
+  mlft mrgt mmid
   a    x    c    v    z    d    h    f    g    b
   i    j    k    l    u    o    ,    .
 )
 
 (deflayer fn
+  _    _    _
   _    _    _
   @sal @cut @cpy @pst @und @del @bsp @mset @esc spc
   @up  @lft @dwn @rgt @hom @end @wlf @wrt
