@@ -1,0 +1,167 @@
+;; =====================================================================
+;;  kanata config for Windows (US 配列の物理キーボード + OS 側は JIS 配列設定)
+;;  Space-Fn + Shift IME toggle + mark set + US 配列エミュレート (ule4jis 相当)
+;;
+;;  [US 配列エミュレート]
+;;    OS のキーボード設定が「日本語キーボード (106/109)」のままでも、
+;;    US 配列の刻印どおりの記号が入力されるように defoverrides で変換している。
+;;    OS が JIS 設定なので、無変換/変換 (mhnk/henk) もそのまま IME に届く。
+;;    ※ US 配列の OS 設定で使う場合は space_fn.kbd を使うこと。
+;;    ※ CapsLock は JIS 設定だと単体で「英数」、Shift+CapsLock で CapsLock になる。
+;; =====================================================================
+;;
+;;  [Shift]
+;;    LShift 単体タップ -> 無変換 (IME OFF)
+;;    RShift 単体タップ -> 変換   (IME ON)
+;;    ※ MS-IME の設定で「無変換 = IME-オフ」「変換 = IME-オン」を割り当てておくこと
+;;       (設定 > 時刻と言語 > 言語と地域 > 日本語 > Microsoft IME > キーとタッチのカスタマイズ
+;;        > 「キーの割り当て」をオン > 無変換キー: IME-オフ / 変換キー: IME-オン)
+;;       US 配列の物理キーボードでも、kanata が送る無変換/変換を IME は受け取れる。
+;;    ※ VK_IME_ON/OFF (0x16/0x1A) は kanata が出力キーとして扱えないため使っていない。
+;;
+;;  [Space Fn]  (Space 押下中)
+;;    i j k l   -> ↑ ← ↓ →          (mark set 中は Shift+矢印 = 選択移動)
+;;    u o       -> Home End          (mark set 中は Shift+Home/End)
+;;    , .       -> Ctrl+← Ctrl+→     (mark set 中は Ctrl+Shift+←/→)
+;;    d h       -> Delete Backspace  (mark set 解除)
+;;    a         -> Ctrl+A
+;;    x c v     -> Ctrl+X/C/V        (mark set 解除)
+;;    z         -> Ctrl+Z
+;;    f         -> mark set ON
+;;    g         -> Esc               (mark set 解除)
+;;    b         -> Space (押しっぱなしでリピート可)
+;;
+;;  [判定]
+;;    Space / Shift ともに tap-hold-press:
+;;      - 押下中に他のキーが押された瞬間 -> 即 hold 確定
+;;      - 他のキーが押されずに離された   -> 離した瞬間に tap を出力
+;;    hold-timeout は実質無効になるよう大きな値にしている。
+;;
+;;  [マウス]
+;;    mlft mrgt mmid を defsrc に入れて kanata にマウスボタンも処理させている。
+;;    これによりクリックも「他のキーの押下」として hold 判定に使われ、
+;;    Shift+クリック (範囲選択など) が効く。
+;;    ※ Windows では defsrc にマウスを追加/削除したら kanata の再起動が必要
+;;       (ライブリロードでは反映されない)。
+;; =====================================================================
+
+(defcfg
+  ;; defsrc に書いていないキーも kanata が処理する。
+  ;; これにより「未定義キーが押された場合」も tap-hold-press の hold 判定に使われる。
+  process-unmapped-keys yes
+  ;; override で記号を置き換えたキーは、押した瞬間に tap として出力する。
+  ;; (キーより先に Shift を離したとき、元のキーの文字が余計に出るのを防ぐため。
+  ;;  代わりに、置き換えたキーは押しっぱなしでのリピートが効かない)
+  override-release-on-activation yes
+)
+
+(defvar
+  ;; tap 後すぐの再押下を「tap のリピート」とみなす猶予。0 = 使わない(毎回 tap/hold 判定)
+  repress-timeout 0
+  ;; これを超えて押し続けると hold 扱い(=離しても tap が出ない)。実質無限として大きな値に設定
+  hold-timeout    60000
+)
+
+(defsrc
+  lsft rsft spc
+  mlft mrgt mmid
+  a x c v z d h f g b
+  i j k l u o , .
+)
+
+;; US 配列の記号 -> JIS 配列設定でその記号が出るキー
+;; 後に書いたものが優先されるので、Shift なし -> Shift あり の順に並べる。
+;; Ctrl などが一緒に押されていても置き換える (Ctrl+[ などのショートカットも US の記号どおりになる)。
+(defoverrides
+  ;; ---- Shift なし ----
+  (grv) (lsft [)            ;; `
+  (=) (lsft -)              ;; =
+  ([) (])                   ;; [
+  (]) (\)                   ;; ]
+  (\) (ro)                  ;; \
+  (') (lsft 7)              ;; '
+  ;; ---- lsft ----
+  (lsft grv) (lsft =)       ;; ~
+  (lsft 2) ([)              ;; @
+  (lsft 6) (=)              ;; ^
+  (lsft 7) (lsft 6)         ;; &
+  (lsft 8) (lsft ')         ;; *
+  (lsft 9) (lsft 8)         ;; (
+  (lsft 0) (lsft 9)         ;; )
+  (lsft -) (lsft ro)        ;; _
+  (lsft =) (lsft ;)         ;; +
+  (lsft [) (lsft ])         ;; {
+  (lsft ]) (lsft \)         ;; }
+  (lsft \) (lsft ¥)         ;; |
+  (lsft ;) (')              ;; :
+  (lsft ') (lsft 2)         ;; "
+  ;; ---- rsft ----
+  (rsft grv) (lsft =)       ;; ~
+  (rsft 2) ([)              ;; @
+  (rsft 6) (=)              ;; ^
+  (rsft 7) (lsft 6)         ;; &
+  (rsft 8) (lsft ')         ;; *
+  (rsft 9) (lsft 8)         ;; (
+  (rsft 0) (lsft 9)         ;; )
+  (rsft -) (lsft ro)        ;; _
+  (rsft =) (lsft ;)         ;; +
+  (rsft [) (lsft ])         ;; {
+  (rsft ]) (lsft \)         ;; }
+  (rsft \) (lsft ¥)         ;; |
+  (rsft ;) (')              ;; :
+  (rsft ') (lsft 2)         ;; "
+)
+
+;; mark set 状態を保持する仮想キー (押下中 = mark set ON)
+(defvirtualkeys
+  vk-mark XX
+)
+
+(defalias
+  ;; ---- Shift: tap で IME、他キーと同時なら Shift ----
+  lsf (tap-hold-press $repress-timeout $hold-timeout mhnk lsft)
+  rsf (tap-hold-press $repress-timeout $hold-timeout henk rsft)
+
+  ;; ---- Space: tap で Space、他キーと同時なら fn レイヤー ----
+  spfn (tap-hold-press $repress-timeout $hold-timeout spc (layer-while-held fn))
+
+  ;; ---- mark set 制御 ----
+  mset (on-press press-virtualkey vk-mark)
+  mclr (on-press release-virtualkey vk-mark)
+
+  ;; ---- 移動系: mark set 中は Shift 付きで出力 ----
+  up  (switch ((input virtual vk-mark)) S-up    break () up    break)
+  lft (switch ((input virtual vk-mark)) S-left  break () left  break)
+  dwn (switch ((input virtual vk-mark)) S-down  break () down  break)
+  rgt (switch ((input virtual vk-mark)) S-right break () right break)
+  hom (switch ((input virtual vk-mark)) S-home  break () home  break)
+  end (switch ((input virtual vk-mark)) S-end   break () end   break)
+  wlf (switch ((input virtual vk-mark)) C-S-left  break () C-left  break)
+  wrt (switch ((input virtual vk-mark)) C-S-right break () C-right break)
+
+  ;; ---- 動作 + mark set 解除 ----
+  cut (multi lctl x @mclr)
+  cpy (multi lctl c @mclr)
+  pst (multi lctl v @mclr)
+  del (multi del  @mclr)
+  bsp (multi bspc @mclr)
+  esc (multi esc  @mclr)
+
+  ;; ---- その他 ----
+  sal C-a
+  und C-z
+)
+
+(deflayer base
+  @lsf @rsf @spfn
+  mlft mrgt mmid
+  a    x    c    v    z    d    h    f    g    b
+  i    j    k    l    u    o    ,    .
+)
+
+(deflayer fn
+  _    _    _
+  _    _    _
+  @sal @cut @cpy @pst @und @del @bsp @mset @esc spc
+  @up  @lft @dwn @rgt @hom @end @wlf @wrt
+)
