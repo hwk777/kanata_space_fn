@@ -20,6 +20,13 @@ Keyhac 2.10 の API で書いている。
   F         -> mark set ON / OFF (トグル)
   G         -> Escape                 (mark set 解除)
   B         -> Space (押しっぱなしでリピート)
+  Enter     -> Space, Enter           (変換して確定。高速で打って Space を離す前に Enter を押しても変換される)
+
+[Shift + Space Fn]
+  移動キー (I J K L U O , .) は Shift 付きで送る (mark set に関係なく選択移動)
+
+[Esc]
+  Esc 単体でも mark set を解除する
 
 [判定]
   Space は User1 修飾キーにしている。押下中に他のキーが押されれば Fn として働き、
@@ -109,15 +116,15 @@ def configure(keymap):
         return _act
 
     # ---- Space Fn のキー割り当て --------------------------------------
-    # 移動
-    kt[f"{FN}-I"] = move("Up")
-    kt[f"{FN}-J"] = move("Left")
-    kt[f"{FN}-K"] = move("Down")
-    kt[f"{FN}-L"] = move("Right")
-    kt[f"{FN}-U"] = move("Home")
-    kt[f"{FN}-O"] = move("End")
-    kt[f"{FN}-Comma"] = move("Ctrl-Left")
-    kt[f"{FN}-Period"] = move("Ctrl-Right")
+    # 移動 (Shift も押していれば、mark set に関係なく Shift 付きで送る)
+    moves = {
+        "I": "Up", "J": "Left", "K": "Down", "L": "Right",
+        "U": "Home", "O": "End",
+        "Comma": "Ctrl-Left", "Period": "Ctrl-Right",
+    }
+    for key, target in moves.items():
+        kt[f"{FN}-{key}"] = move(target)
+        kt[f"{FN}-Shift-{key}"] = f"Shift-{target}"
 
     # 編集 (mark set 解除)
     kt[f"{FN}-D"] = act_and_clear("Delete")
@@ -132,3 +139,7 @@ def configure(keymap):
     kt[f"{FN}-Z"] = "Ctrl-Z"
     kt[f"{FN}-F"] = toggle_mark
     kt[f"{FN}-B"] = "Space"
+    kt[f"{FN}-Return"] = "Space", "Return"   # 高速変換対応
+
+    # ---- Esc 単体でも mark set を解除 ---------------------------------
+    kt["Escape"] = act_and_clear("Escape")

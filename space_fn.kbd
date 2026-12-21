@@ -22,6 +22,9 @@
 ;;    z         -> Ctrl+Z
 ;;    f         -> mark set ON / OFF (トグル)
 ;;    g         -> Esc               (mark set 解除)
+;;
+;;  [Esc]
+;;    Esc 単体でも mark set を解除する
 ;;    b         -> Space (押しっぱなしでリピート可)
 ;;
 ;;  [判定]
@@ -52,7 +55,7 @@
 )
 
 (defsrc
-  lsft rsft spc
+  lsft rsft spc esc
   mlft mrgt mmid
   a x c v z d h f g b
   i j k l u o , .
@@ -99,14 +102,14 @@
 )
 
 (deflayer base
-  @lsf @rsf @spfn
+  @lsf @rsf @spfn @esc
   mlft mrgt mmid
   a    x    c    v    z    d    h    f    g    b
   i    j    k    l    u    o    ,    .
 )
 
 (deflayer fn
-  _    _    _
+  _    _    _    _
   _    _    _
   @sal @cut @cpy @pst @und @del @bsp @mset @esc spc
   @up  @lft @dwn @rgt @hom @end @wlf @wrt
