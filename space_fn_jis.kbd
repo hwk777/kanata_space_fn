@@ -41,9 +41,12 @@
 ;;    hold-timeout は実質無効になるよう大きな値にしている。
 ;;
 ;;  [マウス]
-;;    mlft mrgt mmid を defsrc に入れて kanata にマウスボタンも処理させている。
-;;    これによりクリックも「他のキーの押下」として hold 判定に使われ、
-;;    Shift+クリック (範囲選択など) が効く。
+;;    mlft mrgt mmid (ボタン) と mwu mwd mwl mwr (ホイール) を defsrc に入れて、
+;;    kanata にマウス操作も処理させている。
+;;    これによりクリックやスクロールも「他のキーの押下」として hold 判定に使われ、
+;;    Shift+クリック (範囲選択など) や Shift+スクロール (横スクロールなど) が効く。
+;;    ※ ホイールは 1 回のイベントを 1 ノッチとして送り直すため、
+;;       タッチパッドなどの滑らかなスクロールが段階的になることがある。
 ;;    ※ Windows では defsrc にマウスを追加/削除したら kanata の再起動が必要
 ;;       (ライブリロードでは反映されない)。
 ;; =====================================================================
@@ -67,7 +70,7 @@
 
 (defsrc
   lsft rsft spc esc
-  mlft mrgt mmid
+  mlft mrgt mmid mwu mwd mwl mwr
   a x c v z d h f g b
   i j k l u o , .
 )
@@ -157,14 +160,14 @@
 
 (deflayer base
   @lsf @rsf @spfn @esc
-  mlft mrgt mmid
+  mlft mrgt mmid mwu  mwd  mwl  mwr
   a    x    c    v    z    d    h    f    g    b
   i    j    k    l    u    o    ,    .
 )
 
 (deflayer fn
   _    _    _    _
-  _    _    _
+  _    _    _    _    _    _    _
   @sal @cut @cpy @pst @und @del @bsp @mset @esc spc
   @up  @lft @dwn @rgt @hom @end @wlf @wrt
 )
