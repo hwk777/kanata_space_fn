@@ -27,7 +27,7 @@
 ;;    a         -> Ctrl+A
 ;;    x c v     -> Ctrl+X/C/V        (mark set 解除)
 ;;    z         -> Ctrl+Z
-;;    f         -> mark set ON
+;;    f         -> mark set ON / OFF (トグル)
 ;;    g         -> Esc               (mark set 解除)
 ;;    b         -> Space (押しっぱなしでリピート可)
 ;;
@@ -126,7 +126,7 @@
   spfn (tap-hold-press $repress-timeout $hold-timeout spc (layer-while-held fn))
 
   ;; ---- mark set 制御 ----
-  mset (on-press press-virtualkey vk-mark)
+  mset (on-press toggle-virtualkey vk-mark)  ;; 押すたびに ON/OFF
   mclr (on-press release-virtualkey vk-mark)
 
   ;; ---- 移動系: mark set 中は Shift 付きで出力 ----

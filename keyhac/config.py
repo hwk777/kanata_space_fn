@@ -17,7 +17,7 @@ Keyhac 2.10 の API で書いている。
   A         -> Ctrl-A
   X C V     -> Ctrl-X / C / V         (mark set 解除)
   Z         -> Ctrl-Z
-  F         -> mark set ON
+  F         -> mark set ON / OFF (トグル)
   G         -> Escape                 (mark set 解除)
   B         -> Space (押しっぱなしでリピート)
 
@@ -68,7 +68,10 @@ def configure(keymap):
     # ---- mark set -------------------------------------------------------
     mark = {"on": False}
 
-    def set_mark():
+    def toggle_mark():
+        if mark["on"]:
+            clear_mark()
+            return
         mark["on"] = True
         pop = getattr(keymap, "pop_balloon", None)
         if pop:
@@ -118,5 +121,5 @@ def configure(keymap):
     # その他
     kt[f"{FN}-A"] = "Ctrl-A"
     kt[f"{FN}-Z"] = "Ctrl-Z"
-    kt[f"{FN}-F"] = set_mark
+    kt[f"{FN}-F"] = toggle_mark
     kt[f"{FN}-B"] = "Space"
