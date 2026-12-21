@@ -1,0 +1,93 @@
+# kanata_space_fn
+
+Windows 向けの、スペースキーを Fn キー化するキーボード設定集です。
+[kanata](https://github.com/jtroo/kanata) 用と [Keyhac 2](https://github.com/crftwr/keyhac) 用の設定があります。
+
+## 機能
+
+### Shift
+| 操作 | 動作 |
+|---|---|
+| 左 Shift を単体で押して離す | IME オフ |
+| 右 Shift を単体で押して離す | IME オン |
+| 他のキーと一緒に押す | 通常の Shift |
+
+### Space Fn（Space を押しながら）
+| キー | 動作 |
+|---|---|
+| `I` `J` `K` `L` | ↑ ← ↓ → |
+| `U` `O` | Home / End |
+| `,` `.` | Ctrl+← / Ctrl+→（単語単位で移動） |
+| `D` `H` | Delete / Backspace |
+| `A` `X` `C` `V` `Z` | Ctrl+A / X / C / V / Z |
+| `F` | mark set モードをオン |
+| `G` | Esc |
+| `B` | スペース（押しっぱなしで連続入力） |
+
+Space を単体で押して離したときだけスペースを出力します。
+
+### mark set モード
+`Space+F` でオンになります。オンの間は、移動キー（`I` `J` `K` `L` `U` `O` `,` `.`）が
+Shift を押しながらの移動、つまり選択しながらの移動になります。
+`Space` と一緒に `X` `C` `V` `D` `H` `G` を押すと、それぞれの動作をしたあとにモードが解除されます。
+
+### tap / hold の判定
+- Space や Shift を押している間に他のキーが押されたら、すぐに hold（修飾キー）と判定します。
+- 他のキーが押されずに離されたら、押していた時間に関係なく、離した瞬間に tap の動作をします。
+
+## ファイル
+
+| ファイル | 用途 |
+|---|---|
+| [`space_fn.kbd`](space_fn.kbd) | kanata 用。Windows のキーボード設定と物理キーボードが同じ配列の場合 |
+| [`space_fn_jis.kbd`](space_fn_jis.kbd) | kanata 用。物理キーボードは US 配列で、Windows は JIS 配列設定の場合（ule4jis 相当の US 配列エミュレートつき） |
+| [`keyhac/config.py`](keyhac/config.py) | Keyhac 2 用。US 配列でも IME のオン/オフが確実に効く |
+
+### どれを使うか
+- **Windows を US 配列の設定で使う** → `keyhac/config.py`
+  - kanata の Windows 版はキーをスキャンコードで送るため、US 配列設定では無変換・変換が IME に届きません。
+  - IME オン/オフ専用のキーコード（VK_IME_ON/OFF）も kanata では出力できません。
+  - Keyhac は IME の状態を直接切り替えるので、この問題がありません。
+- **Windows を JIS 配列の設定で使う**
+  - JIS 配列の物理キーボードなら `space_fn.kbd`
+  - US 配列の物理キーボードなら `space_fn_jis.kbd`
+
+## セットアップ
+
+### kanata
+1. kanata **v1.10.0 以降**を用意します。マウスボタンを `defsrc` で扱うために必要です。
+   Windows 版は [Releases](https://github.com/jtroo/kanata/releases) の `windows-binaries-x64.zip` に入っている
+   `kanata_windows_tty_winIOv2_x64.exe` などを使います。
+2. MS-IME の設定で、無変換と変換に IME のオン/オフを割り当てます。
+   - 設定 → 時刻と言語 → 言語と地域 → 日本語 → Microsoft IME → キーとタッチのカスタマイズ
+   - 「キーの割り当て」をオンにする
+   - 無変換キー：**IME-オフ**、変換キー：**IME-オン**
+3. 設定ファイルをチェックしてから起動します。
+   ```
+   kanata_windows_tty_winIOv2_x64.exe --check -c space_fn.kbd
+   kanata_windows_tty_winIOv2_x64.exe -c space_fn.kbd
+   ```
+
+### Keyhac 2
+1. [Keyhac 2](https://github.com/crftwr/keyhac) をインストールします（v2.10 で作成）。
+2. `keyhac/config.py` を `%USERPROFILE%\.keyhac\config.py` に置きます。
+   すでに自分の設定がある場合は、`configure()` の中身を追加してください。
+3. タスクトレイのメニューから「Reload Config」を選びます。
+
+## 注意点
+
+- **速く打ったときの誤爆**：スペースのあとに続けて文字を打ち、指が重なると、Fn 側の動作になります
+  （例：`Space` を押したまま `J` を押すと ← になる）。
+- **マウスの扱い（kanata）**：Shift+クリックが効くように、マウスボタンを `defsrc` に入れています。
+  `defsrc` のマウスボタンを追加・削除したときは、kanata の再起動が必要です。
+- **キーのリピート（`space_fn_jis.kbd`）**：記号を置き換えたキーは、押しっぱなしにしても連続入力されません
+  （`override-release-on-activation`）。
+- **Caps Lock（`space_fn_jis.kbd`）**：JIS 配列の設定では、Caps Lock 単体で「英数」、
+  Shift+Caps Lock で Caps Lock になります。
+- **会社の PC で使う場合**：どちらのツールもキーボードフックを使います。
+  社内規程やセキュリティソフトで問題がないか、事前に確認してください。
+  Keyhac を使う場合は、クリップボード履歴をディスクに保存しない設定をおすすめします。
+  ```python
+  keymap.clipboard_history.persist = False
+  keymap.clipboard_history.max_items = 0
+  ```
