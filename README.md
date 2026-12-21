@@ -43,33 +43,39 @@ Shift を押しながらの移動、つまり選択しながらの移動にな�
 
 | ファイル | 用途 |
 |---|---|
-| [`space_fn.kbd`](space_fn.kbd) | kanata 用。Windows のキーボード設定と物理キーボードが同じ配列の場合 |
+| [`space_fn.kbd`](space_fn.kbd) | kanata 用。Windows のキーボード設定と物理キーボードが同じ配列の場合。IME の切り替えに [zenhan](https://github.com/iuchim/zenhan) を使う |
 | [`space_fn_jis.kbd`](space_fn_jis.kbd) | kanata 用。物理キーボードは US 配列で、Windows は JIS 配列設定の場合（ule4jis 相当の US 配列エミュレートつき） |
 | [`keyhac/config.py`](keyhac/config.py) | Keyhac 2 用。US 配列でも IME のオン/オフが確実に効く |
 
 ### どれを使うか
-- **Windows を US 配列の設定で使う** → `keyhac/config.py`
+- **Windows を US 配列の設定で使う** → `space_fn.kbd` または `keyhac/config.py`
   - kanata の Windows 版はキーをスキャンコードで送るため、US 配列設定では無変換・変換が IME に届きません。
-  - IME オン/オフ専用のキーコード（VK_IME_ON/OFF）も kanata では出力できません。
-  - Keyhac は IME の状態を直接切り替えるので、この問題がありません。
+    IME オン/オフ専用のキーコード（VK_IME_ON/OFF）も kanata では出力できません。
+  - そこで `space_fn.kbd` では、Shift の単体タップで zenhan.exe を起動し、IME の状態を直接切り替えています。
+  - Keyhac は自分で IME の状態を直接切り替えるので、外部プログラムは要りません。
 - **Windows を JIS 配列の設定で使う**
   - JIS 配列の物理キーボードなら `space_fn.kbd`
-  - US 配列の物理キーボードなら `space_fn_jis.kbd`
+  - US 配列の物理キーボードなら `space_fn_jis.kbd`（IME の切り替えは無変換・変換キーで行う）
 
 ## セットアップ
 
 ### kanata
 1. kanata **v1.10.0 以降**を用意します。マウスボタンを `defsrc` で扱うために必要です。
-   Windows 版は [Releases](https://github.com/jtroo/kanata/releases) の `windows-binaries-x64.zip` に入っている
-   `kanata_windows_tty_winIOv2_x64.exe` などを使います。
-2. MS-IME の設定で、無変換と変換に IME のオン/オフを割り当てます。
-   - 設定 → 時刻と言語 → 言語と地域 → 日本語 → Microsoft IME → キーとタッチのカスタマイズ
-   - 「キーの割り当て」をオンにする
-   - 無変換キー：**IME-オフ**、変換キー：**IME-オン**
+   Windows 版は [Releases](https://github.com/jtroo/kanata/releases) の `windows-binaries-x64.zip` に入っています。
+2. IME の切り替え方法に合わせて準備します。
+   - **`space_fn.kbd`（zenhan で切り替え）**
+     - プログラムを起動できる **cmd_allowed 版**（`kanata_windows_tty_winIOv2_cmd_allowed_x64.exe` など）を使います。
+     - [zenhan](https://github.com/iuchim/zenhan) の `zenhan.exe` を、kanata の exe と同じフォルダに置きます。
+       見つからない場合は、設定ファイルの `zenhan` の値をフルパスに書き換えてください。
+   - **`space_fn_jis.kbd`（無変換・変換で切り替え）**
+     - MS-IME の設定で、無変換と変換に IME のオン/オフを割り当てます。
+     - 設定 → 時刻と言語 → 言語と地域 → 日本語 → Microsoft IME → キーとタッチのカスタマイズ
+     - 「キーの割り当て」をオンにする
+     - 無変換キー：**IME-オフ**、変換キー：**IME-オン**
 3. 設定ファイルをチェックしてから起動します。
    ```
-   kanata_windows_tty_winIOv2_x64.exe --check -c space_fn.kbd
-   kanata_windows_tty_winIOv2_x64.exe -c space_fn.kbd
+   kanata_windows_tty_winIOv2_cmd_allowed_x64.exe --check -c space_fn.kbd
+   kanata_windows_tty_winIOv2_cmd_allowed_x64.exe -c space_fn.kbd
    ```
 
 ### Keyhac 2

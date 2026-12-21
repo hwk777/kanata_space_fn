@@ -4,13 +4,13 @@
 ;; =====================================================================
 ;;
 ;;  [Shift]
-;;    LShift 単体タップ -> 無変換 (IME OFF)
-;;    RShift 単体タップ -> 変換   (IME ON)
-;;    ※ MS-IME の設定で「無変換 = IME-オフ」「変換 = IME-オン」を割り当てておくこと
-;;       (設定 > 時刻と言語 > 言語と地域 > 日本語 > Microsoft IME > キーとタッチのカスタマイズ
-;;        > 「キーの割り当て」をオン > 無変換キー: IME-オフ / 変換キー: IME-オン)
-;;       US 配列の物理キーボードでも、kanata が送る無変換/変換を IME は受け取れる。
-;;    ※ VK_IME_ON/OFF (0x16/0x1A) は kanata が出力キーとして扱えないため使っていない。
+;;    LShift 単体タップ -> IME OFF (zenhan.exe 0)
+;;    RShift 単体タップ -> IME ON  (zenhan.exe 1)
+;;    zenhan.exe で IME の状態を直接切り替える。キーは送らないので、
+;;    US 配列設定の Windows でも動き、アプリにキー入力が届くこともない。
+;;    ※ cmd_allowed 版の kanata (kanata_windows_*_cmd_allowed_x64.exe) が必要。
+;;    ※ zenhan.exe は kanata の exe と同じフォルダに置く。
+;;       見つからない場合は、下の zenhan の値をフルパスに書き換える。
 ;;
 ;;  [Space Fn]  (Space 押下中)
 ;;    i j k l   -> ↑ ← ↓ →          (mark set 中は Shift+矢印 = 選択移動)
@@ -45,6 +45,8 @@
   ;; defsrc に書いていないキーも kanata が処理する。
   ;; これにより「未定義キーが押された場合」も tap-hold-press の hold 判定に使われる。
   process-unmapped-keys yes
+  ;; Shift 単体タップで zenhan.exe を起動するために必要 (cmd_allowed 版のみ有効)
+  danger-enable-cmd yes
 )
 
 (defvar
@@ -52,6 +54,8 @@
   repress-timeout 0
   ;; これを超えて押し続けると hold 扱い(=離しても tap が出ない)。実質無限として大きな値に設定
   hold-timeout    60000
+  ;; IME 切り替えに使う zenhan.exe (kanata の exe と同じフォルダに置く)
+  zenhan          zenhan.exe
 )
 
 (defsrc
@@ -68,8 +72,8 @@
 
 (defalias
   ;; ---- Shift: tap で IME、他キーと同時なら Shift ----
-  lsf (tap-hold-press $repress-timeout $hold-timeout mhnk lsft)
-  rsf (tap-hold-press $repress-timeout $hold-timeout henk rsft)
+  lsf (tap-hold-press $repress-timeout $hold-timeout (cmd $zenhan 0) lsft)
+  rsf (tap-hold-press $repress-timeout $hold-timeout (cmd $zenhan 1) rsft)
 
   ;; ---- Space: tap で Space、他キーと同時なら fn レイヤー ----
   spfn (tap-hold-press $repress-timeout $hold-timeout spc (layer-while-held fn))
