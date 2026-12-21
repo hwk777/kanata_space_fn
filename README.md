@@ -86,8 +86,6 @@ Shift を押しながらの移動、つまり選択しながらの移動にな�
   Shift+Caps Lock で Caps Lock になります。
 - **会社の PC で使う場合**：どちらのツールもキーボードフックを使います。
   社内規程やセキュリティソフトで問題がないか、事前に確認してください。
-  Keyhac を使う場合は、クリップボード履歴をディスクに保存しない設定をおすすめします。
-  ```python
-  keymap.clipboard_history.persist = False
-  keymap.clipboard_history.max_items = 0
-  ```
+  `keyhac/config.py` では、クリップボード履歴をディスクに保存せず、履歴も持たない設定にしています
+  （`clipboard_history.persist = False`、`max_items = 0`）。
+  以前の設定で保存された履歴は `%USERPROFILE%\.keyhac\clipboard.json` に残っているので、必要なら削除してください。

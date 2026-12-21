@@ -34,6 +34,15 @@ logger = getLogger("Config")
 
 def configure(keymap):
 
+    # ---- クリップボード履歴を残さない ---------------------------------
+    # 既定ではコピーした内容が ~/.keyhac/clipboard.json に平文で保存される。
+    # パスワードや業務データが残らないよう、保存も履歴の保持もしない。
+    # (--no-ui などで履歴機能自体が無いときは None なので何もしない)
+    history = keymap.clipboard_history
+    if history is not None:
+        history.persist = False
+        history.max_items = 0
+
     # ---- Space を Fn 用の修飾キーにする -------------------------------
     # User1 はアプリからは見えない修飾キー。Space 自体は送られなくなるので、
     # 単体タップ時のスペースは下の O-Space で出す。
